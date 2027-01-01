@@ -29,7 +29,7 @@ function NavItem({ icon: Icon, label, active = false, onClick }: { icon: React.E
   return <button onClick={onClick} className={`nav-item ${active ? "active" : ""}`}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>;
 }
 function MetricCard({ label, value, note, icon: Icon, tone }: { label: string; value: string; note: string; icon: React.ElementType; tone: string }) {
-  return <section className="metric-card"><div className="metric-top"><span className="metric-label">{label}</span><span className={`metric-icon ${tone}`}><Icon size={18} /></span></div><div className="metric-value">{value}</div><div className="metric-note"><span className="note-dot" />{note}</div></section>;
+  return <section className="metric-card"><div className="metric-top"><span className="metric-label">{label}</span><span className={`metric-icon ${tone}`}><Icon size={18} /></span></div><div className={`metric-value ${label === "Likviditás" && value.startsWith("−") ? "negative-balance" : ""}`}>{value}</div><div className="metric-note"><span className="note-dot" />{note}</div></section>;
 }
 
 export default function DashboardPage() {
