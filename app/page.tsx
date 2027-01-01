@@ -63,7 +63,8 @@ export default function DashboardPage() {
     setDate(new Date().toISOString().slice(0, 10)); setPartner(""); setNote(""); setTaxName("Általános forgalmi adó"); setItems([newLine()]); setStep("form");
   };
   const invoiceTotal = items.reduce((sum, item) => sum + (Math.max(0, Number(item.quantity) || 0) * Math.max(0, Number(item.unitGross) || 0)), 0);
-  const periodTransactions = useMemo(() => transactions.filter(tx => transactionMonth(tx) === period), [transactions, period]);\n  const totals = useMemo(() => periodTransactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [periodTransactions]);\n  const liquidity = useMemo(() => transactions.reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
+  const periodTransactions = useMemo(() => transactions.filter(tx => transactionMonth(tx) === period), [transactions, period]);
+  const totals = useMemo(() => periodTransactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [periodTransactions]);\n  const liquidity = useMemo(() => transactions.reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
   const save = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const numeric = kind === "invoice" ? invoiceTotal : Number(amount);
