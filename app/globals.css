@@ -61,3 +61,14 @@
 .dark .type-tile,.dark .form-field input,.dark .form-field select,.dark .form-field textarea,.dark .line-fields input,.dark .line-fields select,.dark .line-title input{background:#2b293b;border-color:#403d52;color:#eee}
 .dark .invoice-line{border-color:#403d52}.dark .invoice-grand-total{background:#39335d;color:#d4cbff}
 @media(max-width:600px){.modal-backdrop{padding:10px;align-items:start}.transaction-modal{padding:19px;border-radius:14px;max-height:calc(100vh - 20px);margin:auto 0}.type-tiles{grid-template-columns:1fr 1fr;gap:8px}.type-tile{min-height:138px;padding:12px}.type-tile small{font-size:10px}.form-grid{grid-template-columns:1fr;gap:12px}.form-field.full{grid-column:auto}.line-fields{grid-template-columns:1fr 1fr}.line-fields label:last-child{grid-column:1/-1}.modal-actions .primary-button{flex:1;justify-content:center}}
+
+
+/* Empty workspace and module navigation */
+.empty-table{text-align:center!important;white-space:normal;color:var(--muted)!important;padding:34px 18px!important;line-height:1.6}
+.empty-module{min-height:145px;display:grid;place-items:center;text-align:center;padding:25px;color:var(--muted);font-size:11px}
+.module-panel{min-height:340px;display:grid;place-items:center}
+.empty-state{max-width:430px;text-align:center;padding:38px 20px;display:flex;align-items:center;flex-direction:column;gap:12px}
+.empty-state-icon{width:58px;height:58px;border-radius:17px;background:#efedff;color:#5142bd;display:grid;place-items:center}
+.empty-state-icon svg{width:25px;height:25px}
+.empty-state h2{font:800 19px Manrope,sans-serif;letter-spacing:-.4px;margin:4px 0 0;color:var(--ink)}
+.empty-state p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 8px}
