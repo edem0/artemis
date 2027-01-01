@@ -72,3 +72,24 @@
 .empty-state-icon svg{width:25px;height:25px}
 .empty-state h2{font:800 19px Manrope,sans-serif;letter-spacing:-.4px;margin:4px 0 0;color:var(--ink)}
 .empty-state p{font-size:12px;line-height:1.65;color:var(--muted);margin:0 0 8px}
+
+
+/* Readability: list rows and selectable tiles */
+.nav-item{font-size:14px}
+.metric-label{font-size:12px}
+.section-heading>span{font-size:11px}
+.panel-heading h2{font-size:16px}
+th{font-size:10px}
+td{font-size:12px}
+.transaction-name strong{font-size:12px}
+.category-pill{font-size:10px}
+.date-cell{font-size:11px}
+.amount-cell{font-size:12px}
+.status-pill{font-size:10px}
+.empty-table{font-size:12px}
+.type-tile strong{font-size:14px}
+.type-tile small{font-size:12px;line-height:1.55}
+.empty-module{font-size:12px}
+.empty-state h2{font-size:20px}
+.empty-state p{font-size:13px}
+@media(max-width:600px){.type-tile strong{font-size:13px}.type-tile small{font-size:11px}.nav-item{font-size:14px}}
