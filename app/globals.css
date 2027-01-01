@@ -194,3 +194,20 @@ td{font-size:12px}
 .dark .transaction-kind-label{color:#eee}
 @media(max-width:1100px){.transaction-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.transaction-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.transaction-list-panel{padding:15px 12px}.transaction-overview-grid{gap:9px}.transaction-overview-grid .metric-card{padding:13px}.transaction-overview-grid .metric-value{font-size:17px}.transaction-filters{grid-template-columns:1fr 1fr}.transaction-search{height:44px}.transaction-search input{font-size:12px}}
+
+
+/* Configurable payment methods */
+.payment-method-badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
+.payment-method-badge i{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.payment-method-badge.large{font-size:14px;padding:9px 13px}
+.payment-methods-panel,.payment-method-create{margin-bottom:16px;padding:22px}
+.payment-method-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.payment-method-row{display:flex;align-items:center;gap:14px;padding:12px 14px;border:1px solid var(--line);border-radius:10px}
+.payment-method-color{margin-left:auto;color:var(--muted);font:500 11px DM Sans,sans-serif}
+.payment-method-form{display:grid;grid-template-columns:1fr 150px auto;align-items:end;gap:14px;margin-top:18px}
+.payment-method-form input[type=color]{height:48px;padding:5px;cursor:pointer}
+.payment-method-form .primary-button{height:48px;white-space:nowrap}
+.muted-cell{color:var(--muted);font-size:11px}
+.full-transaction-table{min-width:790px}
+@media(max-width:700px){.payment-method-form{grid-template-columns:1fr 100px}.payment-method-form .primary-button{grid-column:1/-1}.payment-methods-panel,.payment-method-create{padding:16px}}
+.dark .payment-method-badge{background:#2b293b;border-color:#403d52;color:#eee}
