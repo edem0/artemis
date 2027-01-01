@@ -211,3 +211,57 @@ td{font-size:12px}
 .full-transaction-table{min-width:790px}
 @media(max-width:700px){.payment-method-form{grid-template-columns:1fr 100px}.payment-method-form .primary-button{grid-column:1/-1}.payment-methods-panel,.payment-method-create{padding:16px}}
 .dark .payment-method-badge{background:#2b293b;border-color:#403d52;color:#eee}
+
+
+/* Payment method marker: vertical color bar, matching the reference */
+.payment-method-badge i{width:9px;height:26px;border-radius:7px;display:inline-block}
+.payment-method-badge.large i{width:10px;height:30px;border-radius:8px}
+
+/* Stronger dashboard readability */
+.page-heading h1{font-size:32px}
+.page-heading p{font-size:15px;line-height:1.6}
+.eyebrow{font-size:12px;letter-spacing:1.15px}
+.section-heading>span{font-size:13px;letter-spacing:.7px}
+.section-heading button,.text-button{font-size:13px}
+.metric-card{padding:23px}
+.metric-label{font-size:14px}
+.metric-value{font-size:28px}
+.metric-note{font-size:12px;line-height:1.5}
+.panel-heading h2{font-size:18px}
+.panel-heading p{font-size:13px;line-height:1.5}
+.panel-heading select{font-size:13px}
+.period-picker{font-size:13px;height:44px;padding:0 13px}
+.period-picker input{font-size:13px}
+.primary-button,.secondary-button{font-size:14px;min-height:44px}
+.transactions-panel th{font-size:12px;letter-spacing:.35px}
+.transactions-panel td{font-size:14px;padding-top:15px;padding-bottom:15px}
+.transactions-panel td strong{font-size:14px}
+.transactions-panel .category-pill{font-size:12px;padding:6px 9px}
+.transactions-panel .payment-method-badge{font-size:13px;padding:7px 11px}
+.transactions-panel .amount-cell{font-size:14px}
+.alert-count{font-size:12px}
+.empty-module{font-size:14px;line-height:1.6}
+.chart-legend{font-size:13px}
+.cash-summary strong{font-size:27px}
+.cash-summary span{font-size:13px}
+.footer{font-size:11px}
+@media(max-width:1250px){
+ .page-heading h1{font-size:29px}
+ .metric-card{padding:19px}
+ .metric-value{font-size:25px}
+}
+@media(max-width:650px){
+ .page-heading h1{font-size:25px}
+ .page-heading p{font-size:14px}
+ .metric-card{padding:15px}
+ .metric-label{font-size:12px}
+ .metric-value{font-size:21px}
+ .metric-note{font-size:11px}
+ .panel-heading h2{font-size:16px}
+ .panel-heading p{font-size:12px}
+ .transactions-panel td{font-size:13px}
+ .transactions-panel td strong{font-size:13px}
+ .transactions-panel .amount-cell{font-size:13px}
+ .transactions-panel .payment-method-badge{font-size:12px}
+ .footer{font-size:10px}
+}
