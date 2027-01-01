@@ -18,7 +18,7 @@ type Transaction = { id: string; kind: TxKind; name: string; category: string; d
 const cashCategories = ["Szoftver és előfizetés", "Marketing", "Utazás", "Irodai költség", "Könyvelés", "Eszközbeszerzés", "Ügyfélbevétel", "Termékértékesítés", "Egyéb"];
 const money = (value: number) => new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }).format(Math.abs(value)) + " Ft";
 const dateHu = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("hu-HU");
-const transactionMonth = (tx: Transaction) => tx.dateISO?.slice(0, 7) || (() => { const m = tx.date.match(/(\\d{4})/); const d = tx.date.match(/(\\d{1,2})\\.\\s*(\\d{1,2})\\./); return m && d ? `${m[1]}-${d[2].padStart(2, "0")}` : ""; })();
+const transactionMonth = (tx: Transaction) => tx.dateISO?.slice(0, 7) || (() => { const m = tx.date.match(/(\d{4})/); const d = tx.date.match(/(\d{1,2})\\.\\s*(\d{1,2})\\./); return m && d ? `${m[1]}-${d[2].padStart(2, "0")}` : ""; })();
 const vatOptions = ["27", "18", "5", "0", "AAM", "Tárgyi adómentes", "Fordított adózás"];
 const newLine = (): LineItem => ({ id: crypto.randomUUID(), name: "", quantity: "1", unitGross: "", vat: "27" });
 
@@ -64,7 +64,8 @@ export default function DashboardPage() {
   };
   const invoiceTotal = items.reduce((sum, item) => sum + (Math.max(0, Number(item.quantity) || 0) * Math.max(0, Number(item.unitGross) || 0)), 0);
   const periodTransactions = useMemo(() => transactions.filter(tx => transactionMonth(tx) === period), [transactions, period]);
-  const totals = useMemo(() => periodTransactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [periodTransactions]);\n  const liquidity = useMemo(() => transactions.reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
+  const totals = useMemo(() => periodTransactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [periodTransactions]);
+  const liquidity = useMemo(() => transactions.reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
   const save = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const numeric = kind === "invoice" ? invoiceTotal : Number(amount);
