@@ -168,3 +168,29 @@ td{font-size:12px}
  .line-fields label,.line-title label{font-size:12px}
  .modal-actions .primary-button,.modal-actions .secondary-button{height:46px;font-size:13px}
 }
+
+
+/* Transaction management workspace */
+.transaction-overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:-8px 0 18px}
+.transaction-list-panel{padding:22px}
+.transaction-toolbar{display:flex;flex-direction:column;gap:14px}
+.transaction-search{height:46px;display:flex;align-items:center;gap:11px;padding:0 14px;border:1px solid var(--line);border-radius:10px;color:#9292a0;background:var(--surface)}
+.transaction-search:focus-within{border-color:#8b80dc;box-shadow:0 0 0 3px #5142bd14}
+.transaction-search input{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:400 13px 'DM Sans',sans-serif}
+.transaction-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px}
+.transaction-filters select,.transaction-filters input{height:42px;min-width:0;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);font:500 12px 'DM Sans',sans-serif;outline:none}
+.transaction-filters select:focus,.transaction-filters input:focus{border-color:#8b80dc}
+.transaction-list-caption{display:flex;justify-content:space-between;align-items:center;padding:18px 0 10px;color:var(--muted);font-size:12px}
+.full-transaction-table{min-width:760px}
+.full-transaction-table td{padding-top:15px;padding-bottom:15px}
+.full-transaction-table .transaction-name>div{display:flex;flex-direction:column;gap:4px}
+.full-transaction-table .transaction-name small{font-size:11px;color:var(--muted)}
+.transaction-kind-label{display:inline-block;margin-bottom:5px;font-size:11px;font-weight:600;color:var(--ink)}
+.transaction-note-cell{max-width:180px;white-space:normal;line-height:1.45;color:var(--muted)}
+.delete-transaction{width:34px;height:34px;display:grid;place-items:center;border:0;border-radius:8px;background:transparent;color:#a0a0ad}
+.delete-transaction:hover{background:#fff0f0;color:#c63d45}
+.dark .transaction-search,.dark .transaction-filters select,.dark .transaction-filters input{background:#2b293b;border-color:#403d52;color:#eee}
+.dark .transaction-search input{color:#eee}
+.dark .transaction-kind-label{color:#eee}
+@media(max-width:1100px){.transaction-overview-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.transaction-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.transaction-list-panel{padding:15px 12px}.transaction-overview-grid{gap:9px}.transaction-overview-grid .metric-card{padding:13px}.transaction-overview-grid .metric-value{font-size:17px}.transaction-filters{grid-template-columns:1fr 1fr}.transaction-search{height:44px}.transaction-search input{font-size:12px}}
