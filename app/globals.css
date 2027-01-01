@@ -22,3 +22,42 @@
 @media(max-width:1250px){.content{padding:30px 25px}.topbar{padding:0 25px}.metrics-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.metric-value{font-size:22px}}
 @media(max-width:900px){.sidebar{width:230px}.main-area{margin-left:230px;width:calc(100% - 230px)}.analytics-grid,.bottom-grid{grid-template-columns:1fr}.cash-chart-wrap{height:190px}.page-heading{align-items:flex-start;flex-direction:column}.heading-actions{width:100%}}
 @media(max-width:650px){.sidebar{transform:translateX(-100%);transition:transform .22s ease;width:265px;box-shadow:12px 0 40px #17172a14}.sidebar.sidebar-open{transform:translateX(0)}.mobile-menu{display:grid}.mobile-backdrop{display:grid;place-items:center;position:fixed;inset:0 0 0 265px;background:#13132266;border:0;z-index:15}.main-area{margin-left:0;width:100%}.topbar{height:62px;padding:0 16px}.breadcrumb{margin-right:auto;margin-left:10px}.topbar-actions{gap:4px}.search-trigger,.top-profile>div:nth-child(2),.top-profile>svg{display:none}.top-profile{padding-left:8px;margin-left:2px}.content{padding:25px 15px 20px}.page-heading h1{font-size:23px}.heading-actions{flex-wrap:wrap}.secondary-button,.primary-button{flex:1;justify-content:center}.metrics-grid{gap:10px}.metric-card{padding:13px}.metric-value{font-size:17px}.metric-note{font-size:9px}.panel{padding:16px 13px}.analytics-grid,.bottom-grid{gap:12px}.bar-chart-wrap{height:205px}.cash-chart-wrap{height:165px}.footer{flex-wrap:wrap}.footer span:nth-child(2){display:none}}
+
+
+/* Transaction creation flow */
+.modal-backdrop{position:fixed;inset:0;background:rgba(20,18,38,.48);backdrop-filter:blur(4px);z-index:60;display:grid;place-items:center;padding:22px;overflow-y:auto}
+.transaction-modal{width:min(720px,100%);max-height:min(90vh,900px);overflow-y:auto;background:var(--surface,#fff);color:var(--ink,#191927);border:1px solid var(--line,#ececf2);border-radius:18px;padding:27px;box-shadow:0 24px 80px #17152d35}
+.modal-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:15px;margin-bottom:23px}
+.modal-heading h2{font:800 22px Manrope,sans-serif;letter-spacing:-.6px;margin:7px 0 5px}
+.modal-heading p{margin:0;color:var(--muted,#858596);font-size:12px}
+.type-tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.type-tile{min-height:150px;padding:18px;text-align:left;border:1px solid var(--line,#ececf2);border-radius:13px;background:var(--surface,#fff);display:flex;align-items:flex-start;flex-direction:column;gap:9px;transition:border-color .18s,transform .18s,box-shadow .18s;color:var(--ink,#191927)}
+.type-tile:hover{border-color:#aaa0ed;transform:translateY(-2px);box-shadow:0 8px 24px #5142bd12}
+.tile-icon{width:39px;height:39px;border-radius:11px;display:grid;place-items:center}
+.tile-icon.green{background:#eaf6ee;color:#21834a}.tile-icon.red{background:#fff0f0;color:#c63d45}.tile-icon.purple{background:#efedff;color:#5142bd}.tile-icon.blue{background:#edf3ff;color:#416bc1}
+.type-tile strong{font-size:13px}.type-tile small{font-size:11px;line-height:1.5;color:var(--muted,#858596)}
+.back-link{border:0;background:transparent;color:#5142bd;font-size:11px;font-weight:600;padding:0;margin:0 0 18px}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.form-field{display:flex;flex-direction:column;gap:7px;font-size:11px;font-weight:600;color:var(--ink,#191927);min-width:0}
+.form-field.full{grid-column:1/-1}
+.form-field input,.form-field select,.form-field textarea,.line-fields input,.line-fields select,.line-title input{width:100%;min-width:0;border:1px solid var(--line,#e8e8ef);border-radius:8px;background:var(--surface,#fff);color:var(--ink,#191927);padding:10px 11px;font:400 12px 'DM Sans',sans-serif;outline:none}
+.form-field input:focus,.form-field select:focus,.form-field textarea:focus,.line-fields input:focus,.line-fields select:focus,.line-title input:focus{border-color:#8b80dc;box-shadow:0 0 0 3px #5142bd14}
+.form-field textarea{resize:vertical}
+.form-hint{font-size:10px;line-height:1.5;color:var(--muted,#858596);margin:16px 0}
+.modal-actions{display:flex;justify-content:flex-end;gap:9px;padding-top:15px;border-top:1px solid var(--line,#ececf2)}
+.type-switch{display:flex;gap:8px;margin-bottom:18px}
+.type-switch button{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;padding:11px;border:1px solid var(--line,#ececf2);border-radius:9px;background:transparent;color:var(--ink,#191927);font-size:12px;font-weight:600}
+.type-switch button.selected.expense-choice{background:#fff0f0;border-color:#efb9bd;color:#b8323b}.type-switch button.selected.income-choice{background:#eaf6ee;border-color:#b9dfc5;color:#21834a}
+.line-items-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.line-items-heading strong{font-size:12px}
+.invoice-line{border:1px solid var(--line,#ececf2);border-radius:10px;padding:13px;margin-bottom:10px}
+.line-title{display:flex;align-items:flex-end;gap:8px}.line-title label,.line-fields label{display:flex;flex:1;flex-direction:column;gap:6px;font-size:10px;color:var(--muted,#858596);font-weight:600}
+.remove-line{width:36px;height:36px;flex-shrink:0;border:0;border-radius:8px;background:#fff0f0;color:#c63d45;display:grid;place-items:center}
+.line-fields{display:grid;grid-template-columns:.7fr 1.3fr 1fr;gap:9px;margin-top:10px}
+.line-total{display:flex;justify-content:space-between;gap:10px;margin-top:10px;padding-top:9px;border-top:1px solid var(--line,#ececf2);font-size:10px;color:var(--muted,#858596)}
+.line-total strong{color:var(--ink,#191927);font-size:11px}
+.invoice-grand-total{display:flex;justify-content:space-between;align-items:center;padding:14px;border-radius:10px;background:#f3f1ff;color:#5142bd;font-size:12px}
+.invoice-grand-total strong{font:800 17px Manrope,sans-serif}
+.dark .transaction-modal{background:#232232;color:#f0eff7;border-color:#363447}
+.dark .type-tile,.dark .form-field input,.dark .form-field select,.dark .form-field textarea,.dark .line-fields input,.dark .line-fields select,.dark .line-title input{background:#2b293b;border-color:#403d52;color:#eee}
+.dark .invoice-line{border-color:#403d52}.dark .invoice-grand-total{background:#39335d;color:#d4cbff}
+@media(max-width:600px){.modal-backdrop{padding:10px;align-items:start}.transaction-modal{padding:19px;border-radius:14px;max-height:calc(100vh - 20px);margin:auto 0}.type-tiles{grid-template-columns:1fr 1fr;gap:8px}.type-tile{min-height:138px;padding:12px}.type-tile small{font-size:10px}.form-grid{grid-template-columns:1fr;gap:12px}.form-field.full{grid-column:auto}.line-fields{grid-template-columns:1fr 1fr}.line-fields label:last-child{grid-column:1/-1}.modal-actions .primary-button{flex:1;justify-content:center}}
