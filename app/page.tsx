@@ -1,46 +1,34 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   Activity, ArrowDownLeft, ArrowUpRight, Bell, BriefcaseBusiness, CalendarDays,
   ChevronDown, ChevronRight, CircleHelp, FileText, Home, LayoutGrid, Menu,
   MoreHorizontal, Plus, Search, Settings, ShieldCheck, Sun, Tag, Wallet, X,
+  ReceiptText, Landmark, Calculator, Save, Trash2,
 } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer,
   Tooltip, XAxis, YAxis,
 } from "recharts";
 
-const monthly = [
-  { month: "Jan", income: 680, expense: 290 }, { month: "Feb", income: 760, expense: 310 },
-  { month: "Mar", income: 720, expense: 340 }, { month: "Apr", income: 890, expense: 360 },
-  { month: "May", income: 810, expense: 330 }, { month: "Jun", income: 960, expense: 420 },
-  { month: "Jul", income: 880, expense: 380 }, { month: "Aug", income: 1040, expense: 450 },
-  { month: "Sep", income: 920, expense: 390 }, { month: "Oct", income: 1110, expense: 470 },
-  { month: "Nov", income: 980, expense: 410 }, { month: "Dec", income: 1200, expense: 510 },
+type TxKind = "cash_in" | "cash_out" | "invoice" | "tax";
+type LineItem = { id: string; name: string; quantity: string; unitGross: string; vat: string };
+type Transaction = { id: string; kind: TxKind; name: string; category: string; date: string; amount: number; partner?: string; account?: string; note?: string; taxName?: string; items?: LineItem[] };
+const sampleTransactions: Transaction[] = [
+  { id: "sample-1", kind: "cash_out", name: "Adobe Creative Cloud", category: "Szoftver és előfizetés", date: "2026. 12. 28.", amount: -12900 },
+  { id: "sample-2", kind: "cash_in", name: "Weboldal projekt · Acme", category: "Ügyfélbevétel", date: "2026. 12. 27.", amount: 450000 },
+  { id: "sample-3", kind: "cash_out", name: "Üzleti utazás", category: "Utazás", date: "2026. 12. 22.", amount: -86500 },
+  { id: "sample-4", kind: "cash_in", name: "Havi megbízási díj · Northstar", category: "Ügyfélbevétel", date: "2026. 12. 18.", amount: 320000 },
 ];
-const cashFlow = [
-  { year: "2022", value: 42 }, { year: "2023", value: 58 }, { year: "2024", value: 54 },
-  { year: "2025", value: 76 }, { year: "2026", value: 92 },
-];
-const transactions = [
-  { name: "Adobe Creative Cloud", category: "Software", date: "Dec 28, 2026", amount: -12900, type: "expense", icon: LayoutGrid },
-  { name: "Website project · Acme", category: "Client payment", date: "Dec 27, 2026", amount: 450000, type: "income", icon: BriefcaseBusiness },
-  { name: "Business travel", category: "Travel", date: "Dec 22, 2026", amount: -86500, type: "expense", icon: CalendarDays },
-  { name: "Monthly retainer · Northstar", category: "Client payment", date: "Dec 18, 2026", amount: 320000, type: "income", icon: BriefcaseBusiness },
-];
-const alerts = [
-  { title: "Upcoming tax payment", detail: "Due in 10 days · 542,000 Ft", icon: CalendarDays, tone: "purple" },
-  { title: "Monthly revenue target achieved", detail: "+12.4% compared to last month", icon: ShieldCheck, tone: "green" },
-  { title: "Quarterly review scheduled", detail: "January 12, 2027 · 10:00", icon: FileText, tone: "blue" },
-];
+const cashCategories = ["Szoftver és előfizetés", "Marketing", "Utazás", "Irodai költség", "Könyvelés", "Eszközbeszerzés", "Ügyfélbevétel", "Termékértékesítés", "Egyéb"];
 const money = (value: number) => new Intl.NumberFormat("hu-HU", { maximumFractionDigits: 0 }).format(Math.abs(value)) + " Ft";
+const dateHu = (value: string) => new Date(value + "T12:00:00").toLocaleDateString("hu-HU");
+const vatOptions = ["27", "18", "5", "0", "AAM", "Tárgyi adómentes", "Fordított adózás"];
+const newLine = (): LineItem => ({ id: crypto.randomUUID(), name: "", quantity: "1", unitGross: "", vat: "27" });
 
 function ArtemisMark() {
-  return <svg viewBox="0 0 42 42" className="brand-mark" aria-hidden="true">
-    <path d="M7 31.5 20.8 7l13.8 24.5" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" />
-    <path d="M14.2 25.3h13.2" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" />
-  </svg>;
+  return <svg viewBox="0 0 42 42" className="brand-mark" aria-hidden="true"><path d="M7 31.5 20.8 7l13.8 24.5" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" /><path d="M14.2 25.3h13.2" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" /></svg>;
 }
 function NavItem({ icon: Icon, label, active = false }: { icon: React.ElementType; label: string; active?: boolean }) {
   return <button className={`nav-item ${active ? "active" : ""}`}><Icon size={18} strokeWidth={1.8} /><span>{label}</span></button>;
@@ -53,74 +41,95 @@ export default function DashboardPage() {
   const [period, setPeriod] = useState("2026");
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
+  const [transactions, setTransactions] = useState<Transaction[]>(sampleTransactions);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [step, setStep] = useState<"choose" | "form">("choose");
+  const [kind, setKind] = useState<TxKind>("cash_out");
+  const [name, setName] = useState("");
+  const [amount, setAmount] = useState("");
+  const [category, setCategory] = useState(cashCategories[0]);
+  const [date, setDate] = useState(new Date().toISOString().slice(0, 10));
+  const [partner, setPartner] = useState("");
+  const [note, setNote] = useState("");
+  const [taxName, setTaxName] = useState("Általános forgalmi adó");
+  const [items, setItems] = useState<LineItem[]>([newLine()]);
+  const [loaded, setLoaded] = useState(false);
+
+  useEffect(() => {
+    try { const raw = localStorage.getItem("artemis-transactions-v2"); if (raw) setTransactions(JSON.parse(raw)); } catch { /* local data unavailable */ }
+    setLoaded(true);
+  }, []);
+  useEffect(() => { if (loaded) localStorage.setItem("artemis-transactions-v2", JSON.stringify(transactions)); }, [transactions, loaded]);
+
+  const openModal = () => { setStep("choose"); setModalOpen(true); };
+  const chooseKind = (value: TxKind) => {
+    setKind(value); setName(""); setAmount(""); setCategory(value === "cash_in" ? "Ügyfélbevétel" : cashCategories[0]);
+    setDate(new Date().toISOString().slice(0, 10)); setPartner(""); setNote(""); setTaxName("Általános forgalmi adó"); setItems([newLine()]); setStep("form");
+  };
+  const invoiceTotal = items.reduce((sum, item) => sum + (Math.max(0, Number(item.quantity) || 0) * Math.max(0, Number(item.unitGross) || 0)), 0);
+  const totals = useMemo(() => transactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [transactions]);
+  const save = (event: React.FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const numeric = kind === "invoice" ? invoiceTotal : Number(amount);
+    if (!numeric || numeric <= 0) return;
+    const label = kind === "tax" ? taxName : name.trim();
+    if (!label) return;
+    const signed = kind === "cash_in" ? numeric : -numeric;
+    const tx: Transaction = { id: crypto.randomUUID(), kind, name: kind === "invoice" ? (name.trim() || "Számla kifizetése") : label, category: kind === "invoice" ? "Számla kifizetése" : kind === "tax" ? "Adófizetés" : category, date: dateHu(date), amount: signed, partner, note, taxName: kind === "tax" ? taxName : undefined, items: kind === "invoice" ? items : undefined };
+    setTransactions(current => [tx, ...current]); setModalOpen(false);
+  };
 
   return <main className={`app-shell ${darkMode ? "dark" : ""}`}>
     <aside className={`sidebar ${mobileOpen ? "sidebar-open" : ""}`}>
-      <a className="brand" href="#" aria-label="Artemis home"><ArtemisMark /><span>artemis</span></a>
-      <div className="workspace-label">WORKSPACE</div>
+      <a className="brand" href="#" aria-label="Artemis főoldal"><ArtemisMark /><span>artemis</span></a>
+      <div className="workspace-label">MUNKATERÜLET</div>
       <nav className="main-nav">
-        <NavItem icon={Home} label="Dashboard" active />
-        <NavItem icon={ArrowDownLeft} label="Transactions" />
-        <NavItem icon={Wallet} label="Accounts" />
-        <NavItem icon={Activity} label="Reports" />
-        <NavItem icon={FileText} label="Invoices" />
-        <NavItem icon={Tag} label="Categories" />
+        <NavItem icon={Home} label="Áttekintés" active /><NavItem icon={ArrowDownLeft} label="Tranzakciók" /><NavItem icon={Wallet} label="Számlák és egyenlegek" /><NavItem icon={Activity} label="Kimutatások" /><NavItem icon={FileText} label="Számlák" /><NavItem icon={Tag} label="Kategóriák" />
       </nav>
-      <div className="sidebar-bottom">
-        <NavItem icon={Settings} label="Settings" />
-        <NavItem icon={CircleHelp} label="Help & support" />
-        <div className="profile-card"><div className="avatar">AE</div><div className="profile-copy"><strong>Artemis EV</strong><span>Personal workspace</span></div><MoreHorizontal size={18} /></div>
-      </div>
+      <div className="sidebar-bottom"><NavItem icon={Settings} label="Beállítások" /><NavItem icon={CircleHelp} label="Súgó és támogatás" /><div className="profile-card"><div className="avatar">AE</div><div className="profile-copy"><strong>Artemis EV</strong><span>Személyes munkaterület</span></div><MoreHorizontal size={18} /></div></div>
     </aside>
-    {mobileOpen && <button className="mobile-backdrop" onClick={() => setMobileOpen(false)} aria-label="Close menu"><X size={20} /></button>}
+    {mobileOpen && <button className="mobile-backdrop" onClick={() => setMobileOpen(false)} aria-label="Menü bezárása"><X size={20} /></button>}
     <section className="main-area">
-      <header className="topbar">
-        <button className="icon-button mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Toggle menu"><Menu size={19} /></button>
-        <div className="breadcrumb"><span>Workspace</span><ChevronRight size={14} /><strong>Dashboard</strong></div>
-        <div className="topbar-actions">
-          <button className="icon-button search-trigger" aria-label="Search"><Search size={19} /></button>
-          <button className="icon-button notification-button" aria-label="Notifications"><Bell size={19} /><i /></button>
-          <button className="icon-button" onClick={() => setDarkMode(!darkMode)} aria-label="Toggle appearance"><Sun size={19} /></button>
-          <div className="top-profile"><div className="top-avatar"><ArtemisMark /></div><div><strong>Artemis EV</strong><span>hello@artemis.app</span></div><ChevronDown size={15} /></div>
-        </div>
-      </header>
+      <header className="topbar"><button className="icon-button mobile-menu" onClick={() => setMobileOpen(!mobileOpen)} aria-label="Menü"><Menu size={19} /></button><div className="breadcrumb"><span>Munkaterület</span><ChevronRight size={14} /><strong>Áttekintés</strong></div><div className="topbar-actions"><button className="icon-button search-trigger" aria-label="Keresés"><Search size={19} /></button><button className="icon-button notification-button" aria-label="Értesítések"><Bell size={19} /><i /></button><button className="icon-button" onClick={() => setDarkMode(!darkMode)} aria-label="Megjelenés váltása"><Sun size={19} /></button><div className="top-profile"><div className="top-avatar"><ArtemisMark /></div><div><strong>Artemis EV</strong><span>hello@artemis.app</span></div><ChevronDown size={15} /></div></div></header>
       <div className="content">
-        <div className="page-heading">
-          <div><div className="eyebrow">OVERVIEW / FINANCIALS</div><h1>Good afternoon, Artemis</h1><p>Here’s what’s happening with your business today.</p></div>
-          <div className="heading-actions"><button className="secondary-button"><CalendarDays size={16} /> Jan 1 – Dec 31, 2026 <ChevronDown size={14} /></button><button className="primary-button"><Plus size={17} /> New transaction</button></div>
-        </div>
-        <div className="section-heading"><span>FINANCIAL OVERVIEW</span><button>View details <ChevronRight size={14} /></button></div>
-        <div className="metrics-grid">
-          <MetricCard label="Total revenue" value="8,420,000 Ft" note="+12.4% vs. previous year" icon={ArrowUpRight} tone="green" />
-          <MetricCard label="Total expenses" value="3,215,600 Ft" note="+4.8% vs. previous year" icon={ArrowDownLeft} tone="red" />
-          <MetricCard label="Net profit" value="5,204,400 Ft" note="61.8% profit margin" icon={Activity} tone="purple" />
-          <MetricCard label="Current liquidity" value="4,726,800 Ft" note="Across 2 accounts" icon={Wallet} tone="blue" />
-        </div>
+        <div className="page-heading"><div><div className="eyebrow">ÁTTEKINTÉS / PÉNZÜGYEK</div><h1>Üdvözöl az Artemis!</h1><p>Vállalkozásod pénzügyeinek aktuális áttekintése.</p></div><div className="heading-actions"><button className="secondary-button"><CalendarDays size={16} /> 2026. jan. 1. – dec. 31. <ChevronDown size={14} /></button><button className="primary-button" onClick={openModal}><Plus size={17} /> Új tranzakció</button></div></div>
+        <div className="section-heading"><span>PÉNZÜGYI ÁTTEKINTÉS</span><button>Részletek <ChevronRight size={14} /></button></div>
+        <div className="metrics-grid"><MetricCard label="Összes bevétel" value={money(totals.income)} note="Rögzített bevételek" icon={ArrowUpRight} tone="green" /><MetricCard label="Összes kiadás" value={money(totals.expense)} note="Rögzített kiadások" icon={ArrowDownLeft} tone="red" /><MetricCard label="Egyenlegváltozás" value={money(totals.income - totals.expense)} note="Bevételek mínusz kiadások" icon={Activity} tone="purple" /><MetricCard label="Likviditási változás" value={money(totals.income - totals.expense)} note="A rögzített pénzmozgások alapján" icon={Wallet} tone="blue" /></div>
         <div className="analytics-grid">
-          <section className="panel revenue-panel">
-            <div className="panel-heading"><div><h2>Revenue vs expenses</h2><p>Monthly income and outgoing payments</p></div><select value={period} onChange={(e) => setPeriod(e.target.value)} aria-label="Select year"><option>2026</option><option>2025</option><option>2024</option></select></div>
-            <div className="chart-wrap bar-chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={monthly} barGap={5} barCategoryGap="23%" margin={{ top: 10, right: 5, left: -14, bottom: 0 }}><CartesianGrid vertical={false} stroke="#ECECF2" strokeDasharray="4 5" /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: "#858596", fontSize: 11 }} dy={10} /><YAxis axisLine={false} tickLine={false} tick={{ fill: "#858596", fontSize: 11 }} tickFormatter={(v) => `${v / 1000}M`} /><Tooltip formatter={(v) => [`${Number(v).toLocaleString("hu-HU")} ezer Ft`, ""]} contentStyle={{ borderRadius: 12, border: "1px solid #ECECF2" }} /><Bar dataKey="income" name="Revenue" fill="#21834A" radius={[5, 5, 0, 0]} /><Bar dataKey="expense" name="Expenses" fill="#C63D45" radius={[5, 5, 0, 0]} /></BarChart></ResponsiveContainer></div>
-            <div className="chart-legend"><span><i className="legend-green" />Revenue</span><span><i className="legend-red" />Expenses</span></div>
-          </section>
-          <section className="panel cash-panel">
-            <div className="panel-heading"><div><h2>Net cash flow</h2><p>Liquidity trend over time</p></div><MoreHorizontal size={19} /></div>
-            <div className="cash-summary"><strong>4.72M Ft</strong><span><ArrowUpRight size={14} /> 8.6% this year</span></div>
-            <div className="chart-wrap cash-chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={cashFlow} margin={{ top: 10, right: 7, left: -18, bottom: 0 }}><defs><linearGradient id="cashFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5748C8" stopOpacity={0.2} /><stop offset="100%" stopColor="#5748C8" stopOpacity={0.01} /></linearGradient></defs><CartesianGrid vertical={false} stroke="#ECECF2" strokeDasharray="4 5" /><XAxis dataKey="year" axisLine={false} tickLine={false} tick={{ fill: "#858596", fontSize: 11 }} dy={8} /><YAxis hide domain={[0, 110]} /><Tooltip formatter={(v) => [`${v} index`, "Cash flow"]} contentStyle={{ borderRadius: 12, border: "1px solid #ECECF2" }} /><Area type="monotone" dataKey="value" stroke="#5142BD" strokeWidth={2.8} fill="url(#cashFill)" activeDot={{ r: 5 }} /></AreaChart></ResponsiveContainer></div>
-          </section>
+          <section className="panel revenue-panel"><div className="panel-heading"><div><h2>Bevételek és kiadások</h2><p>Havi pénzmozgások · mintaadatok</p></div><select value={period} onChange={e => setPeriod(e.target.value)} aria-label="Év kiválasztása"><option>2026</option><option>2025</option><option>2024</option></select></div><div className="chart-wrap bar-chart-wrap"><ResponsiveContainer width="100%" height="100%"><BarChart data={[{month:"Jan",income:680,expense:290},{month:"Feb",income:760,expense:310},{month:"Már",income:720,expense:340},{month:"Ápr",income:890,expense:360},{month:"Máj",income:810,expense:330},{month:"Jún",income:960,expense:420},{month:"Júl",income:880,expense:380},{month:"Aug",income:1040,expense:450},{month:"Szep",income:920,expense:390},{month:"Okt",income:1110,expense:470},{month:"Nov",income:980,expense:410},{month:"Dec",income:1200,expense:510}]} barGap={5} barCategoryGap="23%" margin={{top:10,right:5,left:-14,bottom:0}}><CartesianGrid vertical={false} stroke="#ECECF2" strokeDasharray="4 5"/><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{fill:"#858596",fontSize:11}} dy={10}/><YAxis axisLine={false} tickLine={false} tick={{fill:"#858596",fontSize:11}} tickFormatter={v => `${v/1000}M`}/><Tooltip formatter={v => [`${Number(v).toLocaleString("hu-HU")} ezer Ft`, ""]}/><Bar dataKey="income" name="Bevétel" fill="#21834A" radius={[5,5,0,0]}/><Bar dataKey="expense" name="Kiadás" fill="#C63D45" radius={[5,5,0,0]}/></BarChart></ResponsiveContainer></div><div className="chart-legend"><span><i className="legend-green"/>Bevétel</span><span><i className="legend-red"/>Kiadás</span></div></section>
+          <section className="panel cash-panel"><div className="panel-heading"><div><h2>Nettó pénzáramlás</h2><p>Likviditási trend · mintaadatok</p></div><MoreHorizontal size={19}/></div><div className="cash-summary"><strong>{money(totals.income - totals.expense)}</strong><span><ArrowUpRight size={14}/> Rögzített egyenlegváltozás</span></div><div className="chart-wrap cash-chart-wrap"><ResponsiveContainer width="100%" height="100%"><AreaChart data={[{year:"2022",value:42},{year:"2023",value:58},{year:"2024",value:54},{year:"2025",value:76},{year:"2026",value:92}]} margin={{top:10,right:7,left:-18,bottom:0}}><defs><linearGradient id="cashFill" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#5748C8" stopOpacity={.2}/><stop offset="100%" stopColor="#5748C8" stopOpacity={.01}/></linearGradient></defs><CartesianGrid vertical={false} stroke="#ECECF2" strokeDasharray="4 5"/><XAxis dataKey="year" axisLine={false} tickLine={false} tick={{fill:"#858596",fontSize:11}} dy={8}/><YAxis hide domain={[0,110]}/><Tooltip formatter={v => [`${v} index`, "Pénzáramlás"]}/><Area type="monotone" dataKey="value" stroke="#5142BD" strokeWidth={2.8} fill="url(#cashFill)"/></AreaChart></ResponsiveContainer></div></section>
         </div>
-        <div className="bottom-grid">
-          <section className="panel transactions-panel">
-            <div className="panel-heading"><div><h2>Recent transactions</h2><p>Your latest business activity</p></div><button className="text-button">View all <ChevronRight size={14} /></button></div>
-            <div className="table-scroll"><table><thead><tr><th>TRANSACTION</th><th>CATEGORY</th><th>DATE</th><th className="align-right">AMOUNT</th><th>STATUS</th></tr></thead><tbody>{transactions.map((tx) => { const Icon = tx.icon; return <tr key={tx.name}><td><div className="transaction-name"><span className={`transaction-icon ${tx.type}`}><Icon size={16} /></span><strong>{tx.name}</strong></div></td><td><span className="category-pill">{tx.category}</span></td><td className="date-cell">{tx.date}</td><td className={`amount-cell ${tx.type}`}>{tx.amount > 0 ? "+" : "−"}{money(tx.amount)}</td><td><span className="status-pill completed">Completed</span></td></tr>; })}</tbody></table></div>
-          </section>
-          <section className="panel alerts-panel">
-            <div className="panel-heading"><div><h2>Attention center</h2><p>Items that may need your focus</p></div><span className="alert-count">3</span></div>
-            <div className="alerts-list">{alerts.map((alert) => { const Icon = alert.icon; return <div className="alert-row" key={alert.title}><span className={`alert-icon ${alert.tone}`}><Icon size={17} /></span><div><strong>{alert.title}</strong><p>{alert.detail}</p></div></div>; })}</div>
-            <button className="all-alerts">See all notifications <ChevronRight size={14} /></button>
-          </section>
+        <div className="bottom-grid"><section className="panel transactions-panel"><div className="panel-heading"><div><h2>Legutóbbi tranzakciók</h2><p>Legutóbbi pénzügyi események</p></div><button className="text-button">Összes megtekintése <ChevronRight size={14}/></button></div><div className="table-scroll"><table><thead><tr><th>TRANZAKCIÓ</th><th>KATEGÓRIA</th><th>DÁTUM</th><th className="align-right">ÖSSZEG</th><th>ÁLLAPOT</th></tr></thead><tbody>{transactions.map(tx => <tr key={tx.id}><td><div className="transaction-name"><span className={`transaction-icon ${tx.amount > 0 ? "income" : "expense"}`}>{tx.kind === "invoice" ? <ReceiptText size={16}/> : tx.kind === "tax" ? <Calculator size={16}/> : tx.amount > 0 ? <ArrowUpRight size={16}/> : <ArrowDownLeft size={16}/>}</span><strong>{tx.name}</strong></div></td><td><span className="category-pill">{tx.category}</span></td><td className="date-cell">{tx.date}</td><td className={`amount-cell ${tx.amount > 0 ? "income" : "expense"}`}>{tx.amount > 0 ? "+" : "−"}{money(tx.amount)}</td><td><span className="status-pill completed">Rögzítve</span></td></tr>)}</tbody></table></div></section>
+          <section className="panel alerts-panel"><div className="panel-heading"><div><h2>Figyelmet igényel</h2><p>Fontos pénzügyi emlékeztetők</p></div><span className="alert-count">3</span></div><div className="alerts-list"><div className="alert-row"><span className="alert-icon purple"><CalendarDays size={17}/></span><div><strong>Közelgő adófizetés</strong><p>Mintaadat · 542 000 Ft</p></div></div><div className="alert-row"><span className="alert-icon green"><ShieldCheck size={17}/></span><div><strong>Havi bevételi cél</strong><p>A célkövetés később állítható be</p></div></div><div className="alert-row"><span className="alert-icon blue"><FileText size={17}/></span><div><strong>Negyedéves áttekintés</strong><p>Emlékeztető mintaelem</p></div></div></div><button className="all-alerts">Összes értesítés <ChevronRight size={14}/></button></section>
         </div>
-        <footer className="footer"><span>© 2027 Artemis Financial</span><span>Personal finance, with clarity.</span><span><i /> UI prototype · Sample data</span></footer>
+        <footer className="footer"><span>© 2027 Artemis Financial</span><span>Pénzügyek, átláthatóan.</span><span><i/> Kezdeti verzió · Mintaadatok</span></footer>
       </div>
     </section>
+    {modalOpen && <div className="modal-backdrop" onMouseDown={e => { if (e.target === e.currentTarget) setModalOpen(false); }}><section className="transaction-modal" role="dialog" aria-modal="true" aria-labelledby="transaction-modal-title">
+      <div className="modal-heading"><div><span className="eyebrow">ÚJ PÉNZÜGYI ESEMÉNY</span><h2 id="transaction-modal-title">{step === "choose" ? "Milyen tranzakciót rögzítesz?" : kind === "invoice" ? "Számla kifizetése" : kind === "tax" ? "Adófizetés rögzítése" : kind === "cash_in" ? "Egyéb befizetés" : "Egyéb kifizetés"}</h2><p>{step === "choose" ? "Válaszd ki a tranzakció típusát." : "Töltsd ki a tranzakció legfontosabb adatait."}</p></div><button className="icon-button" onClick={() => setModalOpen(false)} aria-label="Bezárás"><X size={20}/></button></div>
+      {step === "choose" ? <div className="type-tiles">
+        <button className="type-tile" onClick={() => chooseKind("cash_in")}><span className="tile-icon green"><ArrowDownLeft size={22}/></span><strong>Bevétel / befizetés</strong><small>Egyéb pénz beérkezése, növeli a likviditást.</small></button>
+        <button className="type-tile" onClick={() => chooseKind("cash_out")}><span className="tile-icon red"><ArrowUpRight size={22}/></span><strong>Kiadás / kifizetés</strong><small>Egyéb pénzkiadás, csökkenti a likviditást.</small></button>
+        <button className="type-tile" onClick={() => chooseKind("invoice")}><span className="tile-icon purple"><ReceiptText size={22}/></span><strong>Számla kifizetése</strong><small>Tételes számlaadatok és ÁFA kezelése.</small></button>
+        <button className="type-tile" onClick={() => chooseKind("tax")}><span className="tile-icon blue"><Calculator size={22}/></span><strong>Adó fizetése</strong><small>Adónem és befizetett összeg rögzítése.</small></button>
+      </div> : <form onSubmit={save}>
+        <button type="button" className="back-link" onClick={() => setStep("choose")}>← Vissza a tranzakciótípusokhoz</button>
+        <div className="form-grid">
+          {kind === "invoice" && <>
+            <label className="form-field full">Számla megnevezése / partner<input value={name} onChange={e => setName(e.target.value)} placeholder="Pl. Irodaszer számla – XY Kft."/></label>
+            <label className="form-field">Számla kelte<input type="date" value={date} onChange={e => setDate(e.target.value)} required/></label>
+            <label className="form-field">Partner / szállító<input value={partner} onChange={e => setPartner(e.target.value)} placeholder="Szállító neve"/></label>
+            <div className="form-field full"><div className="line-items-heading"><strong>Számlatételek</strong><button type="button" className="text-button" onClick={() => setItems(current => [...current, newLine()])}><Plus size={15}/> Tétel hozzáadása</button></div>
+              {items.map((item, index) => <div className="invoice-line" key={item.id}><div className="line-title"><label>Tétel megnevezése<input value={item.name} onChange={e => setItems(current => current.map(x => x.id === item.id ? {...x,name:e.target.value} : x))} placeholder="Pl. Irodai papír"/></label><button type="button" className="remove-line" onClick={() => setItems(current => current.length > 1 ? current.filter(x => x.id !== item.id) : current)} aria-label="Tétel törlése"><Trash2 size={16}/></button></div><div className="line-fields"><label>Mennyiség<input type="number" min="0.01" step="any" value={item.quantity} onChange={e => setItems(current => current.map(x => x.id === item.id ? {...x,quantity:e.target.value} : x))}/></label><label>Bruttó egységár (Ft)<input type="number" min="0" step="1" value={item.unitGross} onChange={e => setItems(current => current.map(x => x.id === item.id ? {...x,unitGross:e.target.value} : x))} placeholder="0"/></label><label>ÁFA-kulcs<select value={item.vat} onChange={e => setItems(current => current.map(x => x.id === item.id ? {...x,vat:e.target.value} : x))}>{vatOptions.map(v => <option key={v} value={v}>{v === "AAM" || v === "Tárgyi adómentes" || v === "Fordított adózás" ? v : v + "%"}</option>)}</select></label></div><div className="line-total">Tétel bruttó összege: <strong>{money((Number(item.quantity)||0)*(Number(item.unitGross)||0))}</strong></div></div>)}
+            </div><div className="invoice-grand-total full"><span>Számla bruttó végösszege</span><strong>{money(invoiceTotal)}</strong></div>
+          </>}
+          {kind === "tax" && <><label className="form-field full">Adó megnevezése<input required value={taxName} onChange={e => setTaxName(e.target.value)} placeholder="Pl. ÁFA, SZJA, járulék"/></label><label className="form-field">Befizetett összeg (Ft)<input required type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0"/></label><label className="form-field">Befizetés dátuma<input required type="date" value={date} onChange={e => setDate(e.target.value)}/></label></>}
+          {(kind === "cash_in" || kind === "cash_out") && <><label className="form-field full">Megnevezés *<input required value={name} onChange={e => setName(e.target.value)} placeholder="Pl. ügyfélbefizetés vagy kisebb beszerzés"/></label><label className="form-field">Kategória *<select value={category} onChange={e => setCategory(e.target.value)}>{cashCategories.map(c => <option key={c}>{c}</option>)}</select></label><label className="form-field">Összeg (Ft) *<input required type="number" min="1" value={amount} onChange={e => setAmount(e.target.value)} placeholder="0"/></label><label className="form-field">Dátum<input type="date" value={date} onChange={e => setDate(e.target.value)}/></label></>}
+          <label className="form-field full">Megjegyzés (nem kötelező)<textarea rows={2} value={note} onChange={e => setNote(e.target.value)} placeholder="További információ…"/></label>
+        </div>
+        <p className="form-hint">A rögzített adatok egyelőre ezen az eszközön tárolódnak. Az ÁFA-kulcs a számlatételhez kerül elmentésre; az adózási elszámolást még nem számítja ki a rendszer.</p>
+        <div className="modal-actions"><button type="button" className="secondary-button" onClick={() => setStep("choose")}>Vissza</button><button type="submit" className="primary-button"><Save size={16}/> Tranzakció mentése</button></div>
+      </form>}
+    </section></div>}
   </main>;
 }
