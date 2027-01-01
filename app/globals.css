@@ -108,3 +108,16 @@ td{font-size:12px}
 .dark .period-picker input{color:#e0ddec}
 .dark .category-type{background:#37334b;color:#ccc6e7}
 @media(max-width:600px){.category-grid{grid-template-columns:1fr}.period-picker{flex:1;justify-content:center}.period-picker span{display:none}}
+
+
+/* Editable transaction categories */
+.category-chip-list{display:flex;flex-wrap:wrap;gap:7px;margin:3px 0 7px}
+.editable-category{display:inline-flex;align-items:center;gap:5px;padding:6px 7px 6px 10px;border:1px solid #e8e7f0;border-radius:7px;background:#f8f7fc;color:#55536a;font-size:11px;font-weight:600}
+.editable-category button{width:18px;height:18px;display:grid;place-items:center;border:0;border-radius:5px;background:transparent;color:#9290a2;padding:0}
+.editable-category button:hover{background:#ffecee;color:#c63d45}
+.add-category-form{width:100%;display:flex;gap:7px;margin-top:auto;padding-top:7px}
+.add-category-form input{flex:1;min-width:0;height:37px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:400 11px 'DM Sans',sans-serif;outline:none}
+.add-category-form input:focus{border-color:#8b80dc;box-shadow:0 0 0 3px #5142bd14}
+.add-category-form .secondary-button{height:37px;white-space:nowrap;flex-shrink:0}
+.dark .editable-category{background:#37334b;border-color:#49445f;color:#e0ddec}
+@media(max-width:600px){.add-category-form{flex-wrap:wrap}.add-category-form input{flex-basis:100%}.add-category-form .secondary-button{flex:1}}
