@@ -121,3 +121,50 @@ td{font-size:12px}
 .add-category-form .secondary-button{height:37px;white-space:nowrap;flex-shrink:0}
 .dark .editable-category{background:#37334b;border-color:#49445f;color:#e0ddec}
 @media(max-width:600px){.add-category-form{flex-wrap:wrap}.add-category-form input{flex-basis:100%}.add-category-form .secondary-button{flex:1}}
+
+
+/* Larger, more readable transaction creation modal */
+.transaction-modal{width:min(900px,100%);max-height:min(94vh,1100px);padding:38px;border-radius:20px}
+.modal-heading{margin-bottom:30px}
+.modal-heading h2{font-size:28px;letter-spacing:-.8px;margin:9px 0 7px}
+.modal-heading p{font-size:15px;line-height:1.55}
+.type-tiles{gap:16px}
+.type-tile{min-height:174px;padding:23px;gap:12px;border-radius:15px}
+.type-tile .tile-icon{width:46px;height:46px;border-radius:13px}
+.type-tile strong{font-size:17px}
+.type-tile small{font-size:14px;line-height:1.6}
+.back-link{font-size:14px;margin-bottom:23px}
+.form-grid{gap:20px}
+.form-field{gap:9px;font-size:14px}
+.form-field input,.form-field select,.form-field textarea,.line-fields input,.line-fields select,.line-title input{min-height:48px;padding:12px 14px;border-radius:10px;font-size:15px}
+.form-field textarea{min-height:100px}
+.form-hint{font-size:13px;line-height:1.6;margin:19px 0}
+.modal-actions{gap:12px;padding-top:20px}
+.modal-actions .primary-button,.modal-actions .secondary-button{height:48px;padding:0 20px;font-size:14px;border-radius:10px}
+.type-switch{gap:10px;margin-bottom:23px}
+.type-switch button{min-height:48px;padding:13px;font-size:14px;border-radius:10px}
+.line-items-heading{margin-bottom:13px}
+.line-items-heading strong{font-size:15px}
+.line-items-heading .secondary-button{height:42px;font-size:13px}
+.invoice-line{padding:17px;margin-bottom:13px;border-radius:12px}
+.line-title label,.line-fields label{gap:8px;font-size:13px}
+.line-fields{gap:12px;margin-top:13px}
+.remove-line{width:44px;height:44px}
+.line-total{margin-top:13px;padding-top:12px;font-size:13px}
+.line-total strong{font-size:14px}
+.invoice-grand-total{padding:18px;border-radius:12px;font-size:15px}
+.invoice-grand-total strong{font-size:21px}
+.dark .transaction-modal{background:#232232}
+@media(max-width:600px){
+ .transaction-modal{width:100%;padding:22px 18px;border-radius:16px}
+ .modal-heading h2{font-size:24px}
+ .modal-heading p{font-size:14px}
+ .type-tile{min-height:150px;padding:15px}
+ .type-tile strong{font-size:15px}
+ .type-tile small{font-size:12px}
+ .form-grid{gap:15px}
+ .form-field{font-size:13px}
+ .form-field input,.form-field select,.form-field textarea,.line-fields input,.line-fields select,.line-title input{font-size:16px;min-height:47px}
+ .line-fields label,.line-title label{font-size:12px}
+ .modal-actions .primary-button,.modal-actions .secondary-button{height:46px;font-size:13px}
+}
