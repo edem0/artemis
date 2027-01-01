@@ -306,3 +306,22 @@ td{font-size:12px}
 
 @media(max-width:900px){.liquidity-hero{align-items:flex-start;flex-direction:column}.liquidity-sources{width:100%;min-width:0}}
 @media(max-width:600px){.liquidity-hero{padding:21px 18px;gap:19px}.liquidity-hero-value{font-size:32px}.liquidity-sources{flex-direction:column}.liquidity-sources>div{padding:12px 14px}.metrics-grid{grid-template-columns:1fr 1fr}.metrics-grid .metric-card:last-child{grid-column:1/-1}}
+
+
+/* Transaction table refinements and upcoming expense reminders */
+.payment-method-plain{display:inline-flex;align-items:center;gap:8px;color:var(--ink);font-size:12px;font-weight:600;white-space:nowrap}
+.payment-method-plain i{display:inline-block;width:5px;height:23px;border-radius:5px;flex-shrink:0}
+.transactions-panel .payment-method-plain{font-size:13px}
+.add-reminder-button{width:34px;height:34px;display:grid;place-items:center;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);cursor:pointer;transition:background .18s,border-color .18s}
+.add-reminder-button:hover{background:#f1efff;border-color:#c9c2f2;color:#5546b8}
+.upcoming-expense-list{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.upcoming-expense-row{display:grid;grid-template-columns:minmax(0,1.3fr) auto auto 34px;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.upcoming-expense-name{min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--ink);font-size:12px}
+.upcoming-due-date{padding:7px 9px;border:1px solid #e3dcff;border-radius:7px;background:#f3f0ff;color:#6554b8;font-size:11px;font-weight:650;white-space:nowrap}
+.upcoming-expense-amount{color:var(--ink);font-size:12px;white-space:nowrap}
+.complete-action{width:32px;height:32px;border-radius:10px;background:#eaf6ee;color:#21834a;border:1px solid #d5ebdc}
+.complete-action:hover{background:#d9f0e1;border-color:#b9dfc5}
+.dark .upcoming-due-date{background:#302b48;border-color:#4b426e;color:#c9bfff}
+.dark .add-reminder-button{background:#2b293b;border-color:#403d52;color:#eee}
+.dark .complete-action{background:#203a2b;border-color:#31543d;color:#a8e3b9}
+@media(max-width:600px){.upcoming-expense-row{grid-template-columns:minmax(0,1fr) auto 34px;gap:8px}.upcoming-expense-name{grid-column:1}.upcoming-due-date{grid-column:2}.upcoming-expense-amount{grid-column:1;grid-row:2}.upcoming-expense-row .complete-action{grid-column:3;grid-row:1/3}}
