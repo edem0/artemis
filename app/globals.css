@@ -93,3 +93,18 @@ td{font-size:12px}
 .empty-state h2{font-size:20px}
 .empty-state p{font-size:13px}
 @media(max-width:600px){.type-tile strong{font-size:13px}.type-tile small{font-size:11px}.nav-item{font-size:14px}}
+
+
+/* Monthly period control and transaction category overview */
+.period-picker{height:39px;display:flex;align-items:center;gap:8px;padding:0 11px;border:1px solid #e8e8ef;border-radius:9px;background:#fff;color:#555565;font-size:11px;font-weight:600}
+.period-picker input{border:0;background:transparent;color:inherit;font:600 11px 'DM Sans',sans-serif;outline:none;min-width:112px}
+.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.category-card{padding:22px;min-height:190px;display:flex;align-items:flex-start;flex-direction:column;gap:10px}
+.category-card h2{font:700 16px Manrope,sans-serif;margin:3px 0 0}
+.category-card p{font-size:13px;color:var(--muted);margin:0;line-height:1.55}
+.category-type{margin-top:auto;padding:5px 8px;border-radius:6px;background:#f3f2fa;color:#77718e;font-size:10px;font-weight:700}
+.negative-balance{color:#c63d45!important}
+.dark .period-picker{background:#2b293b;border-color:#403d52;color:#e0ddec}
+.dark .period-picker input{color:#e0ddec}
+.dark .category-type{background:#37334b;color:#ccc6e7}
+@media(max-width:600px){.category-grid{grid-template-columns:1fr}.period-picker{flex:1;justify-content:center}.period-picker span{display:none}}
