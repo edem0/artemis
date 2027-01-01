@@ -265,3 +265,29 @@ td{font-size:12px}
  .transactions-panel .payment-method-badge{font-size:12px}
  .footer{font-size:10px}
 }
+
+/* Transaction details and row actions */
+.transaction-action{width:38px;height:38px;display:inline-grid;place-items:center;border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0;cursor:pointer;transition:background .15s,border-color .15s,transform .15s}
+.transaction-action:hover{transform:translateY(-1px)}
+.view-action{color:#5142bd}
+.view-action:hover{background:#efedff;border-color:#c9c2f5}
+.transaction-row-actions{display:flex;align-items:center;justify-content:flex-end;gap:7px}
+.edit-action{color:#b77913;background:#fff8e7;border-color:#f2d89b}
+.edit-action:hover{background:#ffefc2;border-color:#e9c66c}
+.delete-action{color:#c63d45;background:#fff0f0;border-color:#f3c6c8}
+.delete-action:hover{background:#ffe0e1;border-color:#e9a6aa}
+.transaction-detail-modal{width:min(820px,100%)}
+.transaction-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;margin:8px 0 22px}
+.transaction-detail-grid>div{display:flex;flex-direction:column;gap:6px;padding:14px 16px;border:1px solid var(--line);border-radius:11px;background:var(--canvas)}
+.transaction-detail-grid span,.transaction-detail-note>span{font-size:12px;color:var(--muted);font-weight:600}
+.transaction-detail-grid strong{font-size:15px;color:var(--ink);font-weight:700}
+.invoice-detail-section{margin:8px 0 20px}
+.invoice-detail-section h3{font:700 17px Manrope,sans-serif;margin:0 0 12px}
+.invoice-detail-table{min-width:560px}
+.invoice-detail-table th{font-size:11px}
+.invoice-detail-table td{font-size:13px;padding:12px 9px}
+.transaction-detail-note{padding:15px 16px;border:1px solid var(--line);border-radius:11px;margin:12px 0 18px}
+.transaction-detail-note p{font-size:14px;line-height:1.6;color:var(--ink);margin:7px 0 0;white-space:pre-wrap}
+.dark .transaction-detail-grid>div,.dark .transaction-detail-note{background:#2b293b;border-color:#403d52}
+.dark .transaction-detail-grid strong,.dark .transaction-detail-note p{color:#eee}
+@media(max-width:600px){.transaction-detail-grid{grid-template-columns:1fr}.transaction-action{width:35px;height:35px}.transaction-detail-modal{padding:20px 16px}}
