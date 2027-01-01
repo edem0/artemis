@@ -40,6 +40,7 @@ export default function DashboardPage() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [openingBalances, setOpeningBalances] = useState<{ bank: number; cash: number; asOf: string }>({ bank: 0, cash: 0, asOf: new Date().toISOString().slice(0, 10) });
   const [modalOpen, setModalOpen] = useState(false);
   const [step, setStep] = useState<"choose" | "form">("choose");
   const [kind, setKind] = useState<TxKind>("cash_out");
@@ -72,10 +73,44 @@ export default function DashboardPage() {
       if (savedCategories) setCategoryGroups({ ...defaultCategories, ...JSON.parse(savedCategories) });
     } catch { /* use default categories */ }
     try { const savedMethods = localStorage.getItem("artemis-payment-methods-v1"); if (savedMethods) setPaymentMethods(JSON.parse(savedMethods)); } catch { /* use default payment methods */ }
-    try { const savedTransactions = localStorage.getItem("artemis-transactions-v3"); if (savedTransactions) setTransactions(JSON.parse(savedTransactions)); localStorage.removeItem("artemis-transactions-v2"); localStorage.removeItem("artemis-transactions"); } catch { /* local data unavailable */ }
+
+    // One-time clean-start migration: preserve a full local backup, calculate opening balances,
+    // then start the active ledger empty. Never repeat after the migration marker is written.
+    try {
+      const migrationKey = "artemis-clean-start-v1";
+      const savedOpening = localStorage.getItem("artemis-opening-balances-v1");
+      if (savedOpening) setOpeningBalances(JSON.parse(savedOpening));
+      if (!localStorage.getItem(migrationKey)) {
+        const raw = localStorage.getItem("artemis-transactions-v3");
+        const oldTransactions: Transaction[] = raw ? JSON.parse(raw) : [];
+        const methodsRaw = localStorage.getItem("artemis-payment-methods-v1");
+        const oldMethods: PaymentMethod[] = methodsRaw ? JSON.parse(methodsRaw) : defaultPaymentMethods;
+        const categoriesRaw = localStorage.getItem("artemis-category-groups-v1");
+        const oldCategories = categoriesRaw ? JSON.parse(categoriesRaw) : defaultCategories;
+        const cashIds = new Set(oldMethods.filter(method => method.id === "cash" || method.name.toLocaleLowerCase("hu-HU").includes("készpénz")).map(method => method.id));
+        const balances = oldTransactions.reduce((sum, tx) => {
+          if (cashIds.has(tx.paymentMethodId || "")) sum.cash += Number(tx.amount) || 0;
+          else sum.bank += Number(tx.amount) || 0;
+          return sum;
+        }, { bank: 0, cash: 0 });
+        const backup = { createdAt: new Date().toISOString(), transactions: oldTransactions, paymentMethods: oldMethods, categories: oldCategories };
+        localStorage.setItem("artemis-legacy-archive-v1", JSON.stringify(backup));
+        const opening = { ...balances, asOf: new Date().toISOString().slice(0, 10) };
+        localStorage.setItem("artemis-opening-balances-v1", JSON.stringify(opening));
+        localStorage.setItem(migrationKey, "completed");
+        setOpeningBalances(opening);
+        setTransactions([]);
+      } else {
+        const current = localStorage.getItem("artemis-transactions-v3");
+        if (current) setTransactions(JSON.parse(current));
+      }
+      localStorage.removeItem("artemis-transactions-v2");
+      localStorage.removeItem("artemis-transactions");
+    } catch { /* Keep the app usable if local storage is unavailable or malformed. */ }
     setLoaded(true);
   }, []);
   useEffect(() => { if (loaded) localStorage.setItem("artemis-transactions-v3", JSON.stringify(transactions)); }, [transactions, loaded]);
+  useEffect(() => { if (loaded) localStorage.setItem("artemis-opening-balances-v1", JSON.stringify(openingBalances)); }, [openingBalances, loaded]);
   useEffect(() => { if (loaded) localStorage.setItem("artemis-category-groups-v1", JSON.stringify(categoryGroups)); }, [categoryGroups, loaded]);
   useEffect(() => { if (loaded) localStorage.setItem("artemis-payment-methods-v1", JSON.stringify(paymentMethods)); }, [paymentMethods, loaded]);
 
@@ -88,9 +123,16 @@ export default function DashboardPage() {
   const invoiceTotal = items.reduce((sum, item) => sum + (Math.max(0, Number(item.quantity) || 0) * Math.max(0, Number(item.unitGross) || 0)), 0);
   const periodTransactions = useMemo(() => transactions.filter(tx => transactionMonth(tx) === period), [transactions, period]);
   const totals = useMemo(() => periodTransactions.reduce((acc, tx) => { if (tx.amount > 0) acc.income += tx.amount; else acc.expense += Math.abs(tx.amount); return acc; }, { income: 0, expense: 0 }), [periodTransactions]);
-  const liquidity = useMemo(() => transactions.reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
-  const cashBalance = useMemo(() => transactions.filter(tx => tx.paymentMethodId === "cash").reduce((sum, tx) => sum + tx.amount, 0), [transactions]);
-  const cashTransactions = useMemo(() => transactions.filter(tx => tx.paymentMethodId === "cash").sort((a,b)=>(b.dateISO||"").localeCompare(a.dateISO||"")), [transactions]);
+  const isCashMethod = (id?: string) => {
+    const method = paymentMethods.find(item => item.id === id);
+    return Boolean(method && (method.id === "cash" || method.name.toLocaleLowerCase("hu-HU").includes("készpénz")));
+  };
+  const cashMovement = useMemo(() => transactions.filter(tx => isCashMethod(tx.paymentMethodId)).reduce((sum, tx) => sum + tx.amount, 0), [transactions, paymentMethods]);
+  const bankMovement = useMemo(() => transactions.filter(tx => !isCashMethod(tx.paymentMethodId)).reduce((sum, tx) => sum + tx.amount, 0), [transactions, paymentMethods]);
+  const cashBalance = openingBalances.cash + cashMovement;
+  const bankBalance = openingBalances.bank + bankMovement;
+  const liquidity = cashBalance + bankBalance;
+  const cashTransactions = useMemo(() => transactions.filter(tx => isCashMethod(tx.paymentMethodId)).sort((a,b)=>(b.dateISO||"").localeCompare(a.dateISO||"")), [transactions, paymentMethods]);
   const filteredTransactions = useMemo(() => { const q=txSearch.trim().toLocaleLowerCase("hu-HU"); const result=transactions.filter(tx=>(!q || [tx.name,tx.partner,tx.category,tx.note].some(v=>(v||"").toLocaleLowerCase("hu-HU").includes(q))) && (txKindFilter==="all" || tx.kind===txKindFilter) && (txCategoryFilter==="all" || tx.category===txCategoryFilter) && (txPeriodFilter==="all" || transactionMonth(tx)===txPeriodFilter)); return result.sort((a,b)=>txSort==="oldest"?(a.dateISO||"").localeCompare(b.dateISO||""):txSort==="highest"?Math.abs(b.amount)-Math.abs(a.amount):txSort==="lowest"?Math.abs(a.amount)-Math.abs(b.amount):(b.dateISO||"").localeCompare(a.dateISO||"")); },[transactions,txSearch,txKindFilter,txCategoryFilter,txPeriodFilter,txSort]);
   const filteredTotals = useMemo(() => filteredTransactions.reduce((acc,tx)=>{if(tx.amount>0)acc.income+=tx.amount;else acc.expense+=Math.abs(tx.amount);return acc;},{income:0,expense:0}),[filteredTransactions]);
   const deleteTransaction = (id:string) => { if(window.confirm("Biztosan törlöd ezt a tranzakciót?")) setTransactions(current=>current.filter(tx=>tx.id!==id)); };
